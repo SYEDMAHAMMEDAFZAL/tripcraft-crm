@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TripCraft CRM — Travel Agency Pipeline &amp; Bookings</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col lg:flex-row">
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="no-print lg:w-64 bg-slate-950 text-white flex flex-col justify-between shrink-0">
+    <div>
+      <!-- Brand -->
+      <div class="p-5 flex items-center gap-3 border-b border-slate-800">
+        <div class="w-10 h-10 rounded-xl brand-gradient flex items-center justify-center text-xl shadow-lg">
+          ✈️
+        </div>
+        <div>
+          <div class="font-display text-xl font-bold leading-none">TripCraft CRM</div>
+          <div class="text-[11px] text-slate-400 mt-1">Travel Agency Suite</div>
+        </div>
+      </div>
+
+      <!-- Nav Tabs -->
+      <nav class="p-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5" id="sidebar-nav">
+        <button type="button" data-view="dashboard" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold text-left bg-gradient-to-r from-orange-500 via-pink-500 to-purple-600 text-white shadow cursor-pointer">
+          <span>📊</span><span>Dashboard</span>
+        </button>
+        <button type="button" data-view="pipeline" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold text-left text-slate-300 hover:bg-slate-900 cursor-pointer">
+          <span>🗂️</span><span>Pipeline Board</span>
+        </button>
+        <button type="button" data-view="leads" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold text-left text-slate-300 hover:bg-slate-900 cursor-pointer">
+          <span>👥</span><span>Leads &amp; Bookings</span>
+        </button>
+        <button type="button" data-view="tasks" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold text-left text-slate-300 hover:bg-slate-900 cursor-pointer">
+          <span>✅</span><span>Follow-Ups</span>
+          <span id="nav-task-badge" class="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-rose-500 text-white font-extrabold">0</span>
+        </button>
+        <button type="button" data-view="quotes" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold text-left text-slate-300 hover:bg-slate-900 cursor-pointer">
+          <span>🧾</span><span>Quotes &amp; Payments</span>
+        </button>
+        <button type="button" data-view="sync" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold text-left text-slate-300 hover:bg-slate-900 cursor-pointer">
+          <span>🔗</span><span>Planner Sync</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Quick Stats / Link -->
+    <div class="hidden lg:block p-4 border-t border-slate-800 space-y-2.5">
+      <div class="bg-slate-900 rounded-xl p-3 text-xs">
+        <div class="text-slate-400 font-semibold">Connected Planner</div>
+        <a href="https://syedmahammedafzal.github.io/tripcraft-ai-holiday-planner/" target="_blank" rel="noopener" class="text-pink-400 font-bold hover:underline inline-block mt-0.5">
+          Open TripCraft App ↗
+        </a>
+      </div>
+      <div class="text-[11px] text-slate-500">All data saves locally &amp; syncs with Google Sheets when linked.</div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- TOP ACTION BAR -->
+    <header class="no-print bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
+      <div class="flex items-center gap-3 flex-1 min-w-[220px]">
+        <div class="relative flex-1 max-w-md">
+          <span class="absolute left-3.5 top-2.5 text-slate-400 text-sm">🔍</span>
+          <input
+            id="global-search"
+            type="search"
+            placeholder="Search customer, phone, destination, TC-ID..."
+            class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-100 border border-transparent focus:bg-white focus:border-pink-400 focus:outline-none text-sm font-medium"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="sync-sheets-now-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold cursor-pointer">
+          🔄 Sync Google Sheet
+        </button>
+        <button id="export-csv-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">
+          📥 Export CSV
+        </button>
+        <button id="open-new-lead-btn" type="button" class="px-4 py-2 rounded-xl brand-gradient text-white text-xs sm:text-sm font-extrabold shadow-md hover:opacity-95 cursor-pointer">
+          + New Lead / Booking
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT VIEWS -->
+    <main class="flex-1 p-4 sm:p-6 space-y-6">
+
+      <!-- 1. DASHBOARD VIEW -->
+      <section id="view-dashboard" class="crm-view space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Agency Overview</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Real-time travel inquiries, conversion pipeline &amp; INR revenue tracking.</p>
+          </div>
+          <span id="last-sync-label" class="text-xs font-semibold text-slate-500 bg-white px-3 py-1.5 rounded-full border border-slate-200">
+            Local Storage Active
+          </span>
+        </div>
+
+        <!-- KPI Grid -->
+        <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+
+        <!-- Charts & Recent Activity -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="font-display text-lg font-bold text-slate-800 mb-4">📊 Pipeline by Stage</h2>
+            <div id="stage-chart" class="space-y-3"></div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="font-display text-lg font-bold text-slate-800 mb-4">🌍 Top Destinations Demand</h2>
+            <div id="dest-chart" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Upcoming Follow-ups & Recent Bookings -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-display text-lg font-bold text-slate-800">⏰ Pending Follow-ups</h2>
+              <button type="button" data-jump="tasks" class="text-xs font-bold text-pink-600 hover:underline cursor-pointer">View All →</button>
+            </div>
+            <div id="dash-tasks-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-display text-lg font-bold text-slate-800">👥 Team Performance</h2>
+              <span class="text-xs font-bold text-purple-600 bg-purple-50 px-2.5 py-0.5 rounded-full">Consultants</span>
+            </div>
+            <div id="team-stats-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. KANBAN PIPELINE BOARD -->
+      <section id="view-pipeline" class="crm-view hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Sales Pipeline</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Drag cards between stages or click any card to manage quotes, payments &amp; notes.</p>
+          </div>
+        </div>
+        <div id="kanban-board" class="kanban-scroll flex gap-4 overflow-x-auto pb-4 items-start"></div>
+      </section>
+
+      <!-- 3. LEADS & BOOKINGS TABLE -->
+      <section id="view-leads" class="crm-view hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Leads &amp; Bookings</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Filter by stage, tier, destination or consultant.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="filter-stage" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold">
+              <option value="ALL">All Stages</option>
+            </select>
+            <select id="filter-tier" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold">
+              <option value="ALL">All Tiers</option>
+              <option value="Value">🌿 Value</option>
+              <option value="Comfortable">✨ Comfortable</option>
+              <option value="Ultra Comfortable">👑 Ultra Comfortable</option>
+              <option value="Pure Customizing">🎨 Pure Customizing</option>
+            </select>
+            <select id="filter-consultant" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold">
+              <option value="ALL">All Consultants</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th class="py-3 px-4">Ref &amp; Customer</th>
+                  <th class="py-3 px-4">Trip Details</th>
+                  <th class="py-3 px-4">Package &amp; Value</th>
+                  <th class="py-3 px-4">Stage</th>
+                  <th class="py-3 px-4">Consultant</th>
+                  <th class="py-3 px-4">Payment</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="leads-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. FOLLOW-UP TASKS VIEW -->
+      <section id="view-tasks" class="crm-view hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Follow-Up Tasks</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Never miss a callback, quote follow-up, or passport collection.</p>
+          </div>
+        </div>
+        <div id="tasks-board" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- 5. QUOTES & PAYMENTS LEDGER -->
+      <section id="view-quotes" class="crm-view hidden space-y-4">
+        <div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Quotes &amp; Payments Ledger</h1>
+          <p class="text-xs sm:text-sm text-slate-500">Track deposits, pending balances, and print/copy branded customer quotes.</p>
+        </div>
+        <div id="quotes-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+        <div id="quotes-ledger-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- 6. TRIPACRAFT PLANNER SYNC & SETTINGS -->
+      <section id="view-sync" class="crm-view hidden space-y-6">
+        <div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">TripCraft Planner Sync &amp; Settings</h1>
+          <p class="text-xs sm:text-sm text-slate-500">Link your TripCraft Holiday Planner website &amp; Google Sheet with this CRM.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Google Sheets Bridge -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-lg font-bold text-slate-800">📊 Google Sheets Two-Way Sync</h2>
+              <span id="crm-sheet-status" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Not Linked</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Paste the same Google Apps Script Web App URL connected to your <strong>TripCraft Bookings &amp; Leads</strong> sheet to pull website inquiries into this CRM and push CRM edits back.
+            </p>
+            <input
+              id="crm-webhook-input"
+              type="url"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-purple-500 focus:outline-none text-xs font-semibold"
+            />
+            <div class="flex flex-wrap gap-2">
+              <button id="save-crm-webhook-btn" type="button" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold cursor-pointer">
+                Save Webhook URL
+              </button>
+              <button id="pull-sheets-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">
+                Pull Rows from Sheet
+              </button>
+              <a href="https://docs.google.com/spreadsheets/d/1ViZw822uFZQF7P_nPUPPBb3TOqsmytT6r2FB-Xiranc/edit" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+                Open Google Sheet ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- JSON Import / Backup & Consultants -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <h2 class="font-display text-lg font-bold text-slate-800">🔌 Direct Planner Import &amp; Backup</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Backup all CRM leads, notes, tasks &amp; payments as JSON, restore a backup, or load demo leads for testing.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button id="export-json-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold cursor-pointer">
+                💾 Download JSON Backup
+              </button>
+              <label class="px-4 py-2 rounded-xl bg-pink-50 text-pink-700 border border-pink-200 text-xs font-extrabold cursor-pointer">
+                📂 Import JSON
+                <input id="import-json-input" type="file" accept="application/json" class="hidden" />
+              </label>
+              <button id="reset-demo-btn" type="button" class="px-4 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold cursor-pointer">
+                ✨ Load Sample Leads
+              </button>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100">
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Travel Consultants (comma-separated)</label>
+              <div class="flex gap-2">
+                <input id="consultants-input" type="text" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+                <button id="save-consultants-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold cursor-pointer">Save Team</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- SLIDE-OVER DEAL / LEAD DETAIL DRAWER -->
+  <div id="deal-drawer" class="no-print hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex justify-end">
+    <div class="w-full max-w-2xl bg-white h-full overflow-y-auto nice-scroll shadow-2xl p-5 sm:p-7 flex flex-col gap-5">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="drawer-ref" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-purple-100 text-purple-700">TC-000000</span>
+            <span id="drawer-source" class="text-xs font-bold px-2.5 py-1 rounded-full bg-pink-50 text-pink-600">TripCraft Web</span>
+          </div>
+          <h2 id="drawer-name" class="font-display text-2xl font-bold text-slate-900 mt-1.5">Customer Name</h2>
+          <p id="drawer-contact" class="text-xs sm:text-sm text-slate-500 font-medium"></p>
+        </div>
+        <button id="close-drawer-btn" type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 cursor-pointer">✕</button>
+      </div>
+
+      <!-- Stage & Assignment Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">Pipeline Stage</label>
+          <select id="drawer-stage" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-extrabold"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">Assigned Consultant</label>
+          <select id="drawer-consultant" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-extrabold"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">Package Tier</label>
+          <select id="drawer-tier" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-extrabold">
+            <option value="Value">🌿 Value</option>
+            <option value="Comfortable">✨ Comfortable</option>
+            <option value="Ultra Comfortable">👑 Ultra Comfortable</option>
+            <option value="Pure Customizing">🎨 Pure Customizing</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Trip Snapshot & Quote Editor -->
+      <div class="bg-gradient-to-br from-orange-50/70 via-pink-50/60 to-purple-50/70 border border-pink-100 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-base font-bold text-slate-800">✈️ Trip &amp; Quote Details</h3>
+          <div class="flex gap-2">
+            <button id="drawer-wa-quote-btn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer">💬 Copy Quote</button>
+            <button id="drawer-delete-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold cursor-pointer">🗑️ Delete</button>
+          </div>
+        </div>
+        <div id="drawer-trip-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs"></div>
+
+        <!-- Financial / Payment Recording -->
+        <div class="pt-3 border-t border-pink-200/60 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Total Deal Value (₹)</label>
+            <input id="drawer-total-input" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-extrabold text-purple-700" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Amount Paid (₹)</label>
+            <input id="drawer-paid-input" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-extrabold text-emerald-700" />
+          </div>
+          <button id="drawer-save-finance-btn" type="button" class="py-2 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold cursor-pointer">
+            Update Quote &amp; Payment
+          </button>
+        </div>
+      </div>
+
+      <!-- Follow-up Task Creator -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+        <h3 class="font-display text-base font-bold text-slate-800">⏰ Schedule Follow-Up Task</h3>
+        <form id="drawer-task-form" class="flex flex-col sm:flex-row gap-2">
+          <input id="drawer-task-title" type="text" required placeholder="e.g. Call with final resort quote" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+          <input id="drawer-task-due" type="date" required class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-extrabold cursor-pointer">Add Task</button>
+        </form>
+        <div id="drawer-tasks-list" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Activity & Call Notes -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+        <h3 class="font-display text-base font-bold text-slate-800">📝 Call &amp; Activity Log</h3>
+        <form id="drawer-note-form" class="flex gap-2">
+          <input id="drawer-note-input" type="text" required placeholder="Log a call summary, customer preference, or WhatsApp reply..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold cursor-pointer">Log Note</button>
+        </form>
+        <div id="drawer-notes-list" class="space-y-2 max-h-56 overflow-y-auto nice-scroll"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW LEAD / BOOKING MODAL -->
+  <div id="new-lead-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display text-xl font-bold text-slate-900">+ Add New Lead / Booking</h2>
+        <button id="close-new-lead-btn" type="button" class="w-8 h-8 rounded-full bg-slate-100 font-bold text-slate-600 cursor-pointer">✕</button>
+      </div>
+      <form id="new-lead-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <input id="nl-name" type="text" required placeholder="Customer Name *" class="px-3 py-2.5 rounded-xl border border-slate-200 font-semibold" />
+        <input id="nl-phone" type="tel" required placeholder="Phone / WhatsApp *" class="px-3 py-2.5 rounded-xl border border-slate-200 font-semibold" />
+        <input id="nl-email" type="email" placeholder="Email Address" class="px-3 py-2.5 rounded-xl border border-slate-200 font-semibold" />
+        <select id="nl-dest" class="px-3 py-2.5 rounded-xl border border-slate-200 font-semibold bg-white">
+          <option>Bali</option><option>Singapore</option><option>Maldives</option><option>Dubai</option>
+          <option>Thailand</option><option>Switzerland</option><option>Paris</option><option>Japan</option>
+          <option>Santorini</option><option>Vietnam</option><option>Mauritius</option><option>Kashmir</option>
+          <option>Kerala</option><option>Goa</option><option>Ladakh</option><option>Andaman</option><option>Jaipur</option>
+        </select>
+        <select id="nl-crew" class="px-3 py-2.5 rounded-xl border border-slate-200 font-semibold bg-white">
+          <option>Couple</option><option>Family</option><option>Friends</option><option>Solo</option><option>Seniors</option>
+        </select>
+        <select id="nl-tier" class="px-3 py-2.5 rounded-xl border border-slate-200 font-semibold bg-white">
+          <option value="Value">🌿 Value</option>
+          <option value="Comfortable" selected>✨ Comfortable</option>
+          <option value="Ultra Comfortable">👑 Ultra Comfortable</option>
+          <option value="Pure Customizing">🎨 Pure Customizing</option>
+        </select>
+        <input id="nl-nights" type="number" min="3" max="14" value="5" placeholder="Nights" class="px-3 py-2.5 rounded-xl border border-slate-200 font-semibold" />
+        <input id="nl-travelers" type="number" min="1" max="20" value="2" placeholder="Travelers" class="px-3 py-2.5 rounded-xl border border-slate-200 font-semibold" />
+        <input id="nl-total" type="number" min="5000" step="500" value="130000" placeholder="Total Deal INR *" required class="px-3 py-2.5 rounded-xl border border-slate-200 font-semibold" />
+        <input id="nl-date" type="date" class="px-3 py-2.5 rounded-xl border border-slate-200 font-semibold" />
+        <input id="nl-notes" type="text" placeholder="Initial notes / hotel preference..." class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-slate-200 font-semibold" />
+        <button type="submit" class="sm:col-span-2 py-3 rounded-xl brand-gradient text-white font-display text-base font-bold shadow cursor-pointer">
+          Save to CRM Pipeline
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="crm-toast" class="no-print hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
