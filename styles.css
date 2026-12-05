@@ -1,0 +1,48 @@
+/* TripCraft CRM — Custom Styles & Utilities */
+:root {
+  --brand-grad: linear-gradient(135deg, #fb923c 0%, #ec4899 50%, #9333ea 100%);
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  background-color: #f8fafc;
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Fredoka', 'Plus Jakarta Sans', ui-sans-serif, sans-serif;
+}
+
+.brand-gradient {
+  background: var(--brand-grad);
+}
+
+.kanban-scroll::-webkit-scrollbar,
+.nice-scroll::-webkit-scrollbar {
+  height: 8px;
+  width: 6px;
+}
+
+.kanban-scroll::-webkit-scrollbar-thumb,
+.nice-scroll::-webkit-scrollbar-thumb {
+  background: rgba(147, 51, 234, 0.25);
+  border-radius: 9999px;
+}
+
+.deal-card {
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.deal-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -6px rgba(15, 23, 42, 0.12);
+}
+
+.kanban-col.drag-over {
+  background-color: #fdf2f8;
+  outline: 2px dashed #ec4899;
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; }
+}
